@@ -139,6 +139,17 @@ Tests passing (<N> tests, 0 failures)
 Ready to implement <feature-name>
 ```
 
+## Step 4: Removing a Worktree (when the work is finished)
+
+Only after the branch is merged or the user says the work is done:
+
+```bash
+git -C "$path" status --porcelain   # must print nothing
+git worktree remove "$path"
+```
+
+If the status is not clean or the branch has unmerged commits, stop: report what would be lost in one line and let the user decide. Never force-remove a dirty worktree on your own call.
+
 ## Quick Reference
 
 | Situation | Action |
@@ -165,3 +176,9 @@ Ready to implement <feature-name>
 | "The worktree directory is surely ignored already" | Run `git check-ignore`. An unignored worktree directory commits the whole tree into the repo. |
 | "Any directory name works" | Explicit instructions beat an existing project-local directory, which beats the `.worktrees/` default. |
 | "The workspace is fresh — baseline tests can wait" | A dirty baseline makes every later failure ambiguous. Run the tests now; proceeding past failures is your human partner's call. |
+
+## House adaptation — how lugas works
+
+- Lugas's standing preference is declared: for feature work he has ordered, set up the worktree without asking the Step 0 consent question. Work in place only when he says so or the sandbox fallback triggers.
+- Ask only before removing a worktree or discarding its changes: one line of blast radius (branch, uncommitted changes, unmerged commits) before the removal, then verify it is gone.
+- Report briefly in casual Indonesian: worktree path, branch, baseline result.
